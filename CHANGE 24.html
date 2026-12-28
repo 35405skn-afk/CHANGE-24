@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHANGE 24</title>
+<meta name="claude:search" content="แอปสุ่มภารกิจพัฒนาตัวเองใน 24 ชั่วโมง มีตัวจับเวลา แนบหลักฐาน สะสม XP เหรียญ เลเวล ภารกิจลับ และสถิติ ธีมเกมสีน้ำเงินเข้มกับม่วงนีออน">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1030;color:#eef0ff;font:300 16px/1.6 Kanit,sans-serif}
+main{max-width:440px;margin:auto;padding:20px 16px 100px}
+h1,h2{margin:0 0 8px;font-weight:700}h2{font-size:20px}
+.mu{color:#a5abd6}
+.bar{height:8px;background:#232a5c;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#38d9ff}
+.ring{display:block;width:240px;margin:16px auto}
+.box{background:#161c47;border-radius:14px;padding:14px;margin:12px 0}
+button,.btn{font:500 16px Kanit,sans-serif;border:0;border-radius:10px;padding:12px;width:100%;background:#b14cff;color:#fff;cursor:pointer;margin-top:8px}
+button.alt{background:#232a5c}button.ok{background:#3ee68a;color:#062b17}
+textarea,input{width:100%;font:inherit;background:#0b1030;color:inherit;border:1px solid #3a427c;border-radius:8px;padding:8px;margin-top:8px}
+img{max-width:100%;border-radius:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#111742;padding:0 8px env(safe-area-inset-bottom,0px)}
+nav button{background:none;color:#a5abd6;margin:0}nav button[aria-current]{color:#38d9ff}
+.chart{display:flex;gap:8px;align-items:flex-end;height:110px;text-align:center;font-size:12px}.chart div{flex:1}.chart i{display:block;background:#3ee68a;border-radius:4px 4px 0 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const M=[[['อ่านหนังสือ 20 นาที','ดื่มน้ำให้เพียงพอ','จดสิ่งดี ๆ ของวันนี้ 3 ข้อ','เก็บโต๊ะทำงานให้เรียบร้อย'],50,'ง่าย'],
+[['เดินออกกำลังกาย 30 นาที','จัดห้องให้เรียบร้อย','ช่วยงานบ้าน 1 อย่าง','งดโซเชียล 2 ชั่วโมง'],100,'ปานกลาง'],
+[['ฝึกทักษะใหม่ 1 ชั่วโมง','สร้างผลงานด้วยตัวเอง 1 ชิ้น','สรุปบทเรียน 1 บทแล้วอธิบายให้คนอื่นฟัง'],200,'ยาก']];
+const S=['ส่งข้อความขอบคุณใครสักคน','ยืดเส้นยืดสาย 10 นาที','ลองทำสิ่งเล็ก ๆ ที่ไม่เคยทำอย่างปลอดภัย'];
+const DAY=864e5,KEY='change24';
+let s={name:'ผู้เล่น',xp:0,coins:0,cur:null,secret:false,log:[],last:''},tab='home',photo='',msg='';
+try{Object.assign(s,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){msg='บันทึกข้อมูลในเครื่องนี้ไม่ได้ ข้อมูลอาจหายเมื่อปิดหน้า'}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const pick=a=>{const b=a.filter(x=>x!==s.last);return b[Math.random()*b.length|0]};
+function start(t,xp,secret){s.cur={t,xp,secret,end:Date.now()+DAY};s.last=t;msg='';photo='';save();render()}
+function roll(i){start(pick(M[i][0]),M[i][1])}
+function secret(){s.secret=false;start(pick(S),150,true)}
+function cancel(){s.cur=null;photo='';msg='ยกเลิกภารกิจแล้ว';render();save()}
+function done(){
+ const n=document.getElementById('note').value.trim();
+ if(!photo&&!n){msg='แนบรูปหรือพิมพ์ข้อความหลักฐานก่อน';return render(n)}
+ if(Date.now()>s.cur.end)return render();
+ const c=s.cur;s.xp+=c.xp;s.coins+=c.xp/10;if(!c.secret)s.secret=true;
+ s.log.unshift({t:c.t,xp:c.xp,at:Date.now(),n,img:photo,secret:c.secret});
+ s.log.slice(5).forEach(l=>delete l.img);
+ msg='สำเร็จ! ได้ '+c.xp+' XP และ '+c.xp/10+' เหรียญ';s.cur=null;photo='';save();render()}
+function load(f){if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,480/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(i.src);render(document.getElementById('note').value)};i.onerror=()=>{msg='เปิดรูปนี้ไม่ได้ ลองรูปอื่น';render()};i.src=URL.createObjectURL(f)}
+function ring(){
+ const left=s.cur?Math.max(0,s.cur.end-Date.now()):DAY,h=left/36e5;
+ let p='';for(let i=0;i<24;i++)p+=`<line x1="120" y1="8" x2="120" y2="28" stroke="${i<Math.ceil(h)?(s.cur?'#b14cff':'#3a427c'):'#1b214d'}" stroke-width="9" stroke-linecap="round" transform="rotate(${i*15} 120 120)"/>`;
+ const t=[h|0,(left/6e4|0)%60,(left/1e3|0)%60].map(x=>String(x).padStart(2,'0')).join(':');
+ return `<svg class="ring" viewBox="0 0 240 240" role="img" aria-label="เวลาที่เหลือ ${t}">${p}<text x="120" y="132" text-anchor="middle" fill="#eef0ff" font-size="38" font-weight="700">${t}</text></svg>`}
+function home(note){
+ const c=s.cur;let h=`<div id="ring">${ring()}</div>`;
+ if(!c)return h+`<h2>สุ่มภารกิจของวันนี้</h2><p class="mu">เลือกระดับ แล้วมีเวลา 24 ชั่วโมง</p>`+M.map((m,i)=>`<button onclick="roll(${i})">${m[2]} (${m[1]} XP)</button>`).join('')+(s.secret?'<button class="ok" onclick="secret()">เปิดภารกิจลับ (150 XP)</button>':'');
+ h+=`<div class="box"><h2>${c.secret?'ภารกิจลับ: ':''}${c.t}</h2><div class="mu">รางวัล ${c.xp} XP</div></div>`;
+ if(Date.now()>c.end)return h+'<p>หมดเวลาแล้ว ลองภารกิจใหม่ได้เลย</p><button onclick="cancel()">รับภารกิจใหม่</button>';
+ return h+`<label class="btn alt" style="display:block;text-align:center">${photo?'เปลี่ยนรูป':'ถ่ายรูปหรือแนบหลักฐาน'}<input type="file" accept="image/*" hidden onchange="load(this.files[0])"></label>${photo?`<img src="${photo}" alt="หลักฐาน">`:''}<textarea id="note" placeholder="เล่าสั้น ๆ ว่าทำอะไรไป">${esc(note||'')}</textarea><button class="ok" onclick="done()">ส่งภารกิจ</button><button class="alt" onclick="cancel()">ยกเลิกภารกิจ</button>`}
+function awards(){
+ const n=s.log.length;
+ return '<h2>เหรียญตรา</h2>'+[['ก้าวแรก','ทำสำเร็จ 1 ภารกิจ',n>=1],['ไม่หยุดพัฒนา','ทำสำเร็จ 10 ภารกิจ',n>=10],['นักล่าความลับ','ทำภารกิจลับสำเร็จ',s.log.some(l=>l.secret)],['พันแต้ม','สะสม 1,000 XP',s.xp>=1000]].map(a=>`<div class="box" style="opacity:${a[2]?1:.45}">${a[2]?'🏅':'🔒'} <b>${a[0]}</b><div class="mu">${a[1]}</div></div>`).join('')}
+function profile(){
+ const d=[...Array(7)].map((_,i)=>{const x=new Date(Date.now()-(6-i)*DAY);return[x,s.log.filter(l=>new Date(l.at).toDateString()===x.toDateString()).length]}),max=Math.max(1,...d.map(x=>x[1]));
+ return `<h2>โปรไฟล์</h2><input aria-label="ชื่อผู้เล่น" maxlength="20" value="${esc(s.name)}" onchange="s.name=this.value.trim()||'ผู้เล่น';save();render()"><p>สำเร็จ ${s.log.length} ภารกิจ</p><div class="chart">${d.map(x=>`<div>${x[1]}<i style="height:${x[1]/max*60+2}px"></i>${x[0].toLocaleDateString('th-TH',{weekday:'short'})}</div>`).join('')}</div>`+s.log.slice(0,20).map(l=>`<div class="box">${l.t}<div class="mu">${new Date(l.at).toLocaleDateString('th-TH')}, +${l.xp} XP</div>${l.n?`<div>${esc(l.n)}</div>`:''}${l.img?`<img src="${l.img}" alt="หลักฐาน">`:''}</div>`).join('')}
+function render(note){
+ const lv=(s.xp/200|0)+1;
+ document.getElementById('app').innerHTML=`<h1>CHANGE 24</h1><div>${esc(s.name)}, เลเวล ${lv} <span class="mu">(${s.xp} XP, ${s.coins} เหรียญ)</span></div><div class="bar"><i style="width:${s.xp%200/2}%"></i></div><p role="status">${msg}</p>`+(tab==='home'?home(note):tab==='awards'?awards():profile());
+ document.getElementById('nav').innerHTML=[['home','ภารกิจ'],['awards','รางวัล'],['profile','โปรไฟล์']].map(t=>`<button ${tab===t[0]?'aria-current="page"':''} onclick="tab='${t[0]}';msg='';render()">${t[1]}</button>`).join('')}
+render();
+let was=false;
+setInterval(()=>{const r=document.getElementById('ring');if(!r||!s.cur)return;r.innerHTML=ring();const over=Date.now()>s.cur.end;if(over&&!was)render();was=over},1000);
+</script>
+</body>
+</html>
